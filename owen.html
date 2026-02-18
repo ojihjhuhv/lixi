@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Năm Mới - Vòng Quay Lì Xì</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-red: #d32f2f;
+            --gold: #ffd700;
+            --dark-red: #8b0000;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            text-align: center;
+            background-color: var(--dark-red);
+            background-image: url("https://www.transparenttextures.com/patterns/red-chinese-lattice.png");
+            overflow-x: hidden;
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* Canvas pháo hoa */
+        #fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Nội dung chính */
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .fade-text {
+            font-size: 36px;
+            color: var(--gold);
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+            opacity: 0;
+            transition: opacity 1.5s;
+            position: absolute;
+            width: 100%;
+            top: 40%;
+        }
+
+        /* Input Section */
+        #nameSection {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+        }
+
+        input {
+            padding: 12px 25px;
+            font-size: 18px;
+            border: 2px solid var(--gold);
+            border-radius: 50px;
+            outline: none;
+            text-align: center;
+            width: 280px;
+            margin-bottom: 20px;
+        }
+
+        /* Vòng quay Section */
+        .main-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 30px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            margin: 20px 0;
+        }
+
+        canvas#wheel {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
+        }
+
+        .pointer {
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 35px;
+            height: 25px;
+            background-color: var(--gold);
+            clip-path: polygon(100% 0, 0 50%, 100% 100%);
+            z-index: 10;
+        }
+
+        button {
+            padding: 12px 50px;
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(145deg, #ffd700, #ffae00);
+            color: var(--dark-red);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+
+        button:hover { transform: scale(1.05); }
+        button:disabled { background: #999; cursor: not-allowed; }
+
+        /* Lịch sử */
+        .history-container {
+            margin-top: 20px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { color: var(--gold); text-align: left; padding-bottom: 5px; }
+        td { padding: 5px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+
+        #result {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 10px;
+            height: 30px;
+            text-shadow: 1px 1px 5px black;
+        }
+
+        h2#greet { color: var(--gold); margin-bottom: 10px; }
+    </style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="content">
+    <h1 id="text1" class="fade-text"> Năm mới vui vẻ </h1>
+    <h1 id="text2" class="fade-text"> Chúc bạn năm mới tiền vô như nước </h1>
+
+    <div id="nameSection" style="display:none;">
+        <h2 style="margin-bottom:20px; color: gold;">Khai xuân hái lộc</h2>
+        <input type="text" id="username" placeholder="Nhập tên của bạn">
+        <br>
+        <input type="text" id="customInput" placeholder="Nhập số tiền ô trống..." oninput="updateWheel()">
+        <br>
+        <button onclick="showWheel()">BẮT ĐẦU</button>
+    </div>
+
+    <div id="wheelSection" class="main-container" style="display:none;">
+        <h2 id="greet"></h2>
+        <div id="result"></div>
+
+        <div class="wheel-wrapper">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="500" height="500"></canvas>
+        </div>
+
+        <button id="spinBtn" onclick="spin()">QUAY NGAY</button>
+
+        <div class="history-container">
+            <table>
+                <thead>
+                    <tr><th>STT</th><th>Kết Quả</th><th>Giờ</th></tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ====== QUẢN LÝ HIỆU ỨNG CHỮ ====== */
+const t1 = document.getElementById("text1");
+const t2 = document.getElementById("text2");
+const ns = document.getElementById("nameSection");
+
+setTimeout(() => { t1.style.opacity = 1; }, 500);
+setTimeout(() => { t1.style.opacity = 0; }, 3000);
+setTimeout(() => { t2.style.opacity = 1; }, 3500);
+setTimeout(() => { t2.style.opacity = 0; }, 6000);
+setTimeout(() => { 
+    ns.style.display = "block";
+    t1.style.display = "none";
+    t2.style.display = "none";
+}, 6500);
+
+function showWheel() {
+    let name = document.getElementById("username").value;
+    if (name === "") { alert("Vui lòng nhập tên!"); return; }
+    document.getElementById("nameSection").style.display = "none";
+    document.getElementById("wheelSection").style.display = "flex";
+    document.getElementById("greet").innerText = "Chúc " + name + " đại cát!";
+    drawWheel();
+}
+
+/* ====== VÒNG QUAY LOGIC ====== */
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const historyBody = document.getElementById("historyBody");
+const customInput = document.getElementById("customInput");
+
+const fixedPrizes = ["10k", "20k", "30k", "40k", "500k"];
+const colors = ["#e63946", "#f1faee", "#a8dadc", "#457b9d", "#1d3557", "#ffb703"];
+let currentRotation = 0;
+let isSpinning = false;
+let historyCount = 0;
+
+function drawWheel() {
+    const sections = fixedPrizes.length + 1;
+    const arcSize = (2 * Math.PI) / sections;
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = canvas.width / 2 - 10;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < sections; i++) {
+        const angle = currentRotation + i * arcSize;
+        let text = (i < fixedPrizes.length) ? fixedPrizes[i] : (customInput.value || "TRỐNG");
+
+        ctx.beginPath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, angle, angle + arcSize);
+        ctx.lineTo(centerX, centerY);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.3)";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(angle + arcSize / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = (i === 1 || i === 2) ? "#333" : "white"; 
+        ctx.font = "bold 28px Quicksand";
+        ctx.fillText(text, radius - 30, 10);
+        ctx.restore();
+    }
+}
+
+function updateWheel() { if (!isSpinning) drawWheel(); }
+
+function spin() {
+    if (isSpinning) return;
+
+    // TỶ LỆ: 10k, 20k, 30k, 40k mỗi ô 25%. Còn lại 0%
+    const rand = Math.random() * 100;
+    let targetIndex;
+    if (rand < 25) targetIndex = 0;
+    else if (rand < 50) targetIndex = 1;
+    else if (rand < 75) targetIndex = 2;
+    else targetIndex = 3;
+
+    isSpinning = true;
+    document.getElementById("spinBtn").disabled = true;
+    document.getElementById("result").innerText = "Đang tìm may mắn...";
+
+    const sections = fixedPrizes.length + 1;
+    const sectionAngle = (2 * Math.PI) / sections;
+    const finalRotation = (10 * 2 * Math.PI) + (2 * Math.PI - (targetIndex * sectionAngle) - sectionAngle/2);
+
+    const startTime = performance.now();
+    const duration = 35000;
+
+    function animate(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 4);
+        currentRotation = easeOut * finalRotation;
+        drawWheel();
+
+        if (progress < 1) {
+            requestAnimationFrame(animate);
+        } else {
+            isSpinning = false;
+            document.getElementById("spinBtn").disabled = false;
+            let winText = fixedPrizes[targetIndex];
+            document.getElementById("result").innerText = "🎉 NHẬN ĐƯỢC: " + winText;
+            addToHistory(winText);
+        }
+    }
+    requestAnimationFrame(animate);
+}
+
+function addToHistory(res) {
+    historyCount++;
+    const time = new Date().toLocaleTimeString('vi-VN', {hour12: false});
+    const row = `<tr><td>#${historyCount}</td><td style="color:gold; font-weight:bold">${res}</td><td>${time}</td></tr>`;
+    historyBody.insertAdjacentHTML('afterbegin', row);
+}
+
+
+/* ====== HIỆU ỨNG PHÁO HOA ====== */
+const fwCanvas = document.getElementById("fireworks");
+const fwCtx = fwCanvas.getContext("2d");
+fwCanvas.width = window.innerWidth;
+fwCanvas.height = window.innerHeight;
+let particles = [];
+
+function createFirework() {
+    let x = Math.random() * fwCanvas.width;
+    let y = Math.random() * fwCanvas.height / 2;
+    let color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+    for (let i = 0; i < 40; i++) {
+        particles.push({ x, y, angle: Math.random() * 2 * Math.PI, speed: Math.random() * 4 + 1, alpha: 1, color });
+    }
+}
+
+function animateFw() {
+    fwCtx.fillStyle = "rgba(139, 0, 0, 0.15)";
+    fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+    particles.forEach((p, i) => {
+        p.x += Math.cos(p.angle) * p.speed;
+        p.y += Math.sin(p.angle) * p.speed;
+        p.alpha -= 0.015;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        fwCtx.fillStyle = p.color.replace(')', `, ${p.alpha})`).replace('hsl', 'hsla');
+        fwCtx.fill();
+        if (p.alpha <= 0) particles.splice(i, 1);
+    });
+    requestAnimationFrame(animateFw);
+}
+setInterval(createFirework, 800);
+animateFw();
+
+window.addEventListener('resize', () => {
+    fwCanvas.width = window.innerWidth;
+    fwCanvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
+
